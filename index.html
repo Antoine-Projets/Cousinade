@@ -87,30 +87,14 @@
     font-size:1.5rem;
     letter-spacing:.02em;
   }
-  .sous-titre{
-    margin:0 0 20px;
-    font-size:.92rem;
-    color:var(--texte-doux);
-  }
   .etiquette{
     display:none;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    font-size:.78rem;
-    font-weight:700;
-    letter-spacing:.05em;
-    color:#3a2c00;
-    background:linear-gradient(145deg,var(--or),#ffe08a);
-    border-radius:999px;
-    padding:6px 14px;
-    opacity:.6;
-    font-size:.95rem;
-    margin:0 auto 16px;
-    width:max-content;
-    box-shadow:0 4px 14px rgba(245,197,66,.35);
+    margin:0 0 16px;
+    font-style:italic;
+    font-size:1rem;
+    color:var(--texte-doux);
   }
-  .etiquette.visible{display:inline-flex}
+  .etiquette.visible{display:block}
 
   /* ---- Cadeau ---- */
   .kdo{
@@ -220,6 +204,7 @@
     text-align:left;
   }
   .bouton-pere-noel{
+    position:relative;
     flex:0 0 auto;
     width:58px;height:58px;
     border:none;
@@ -234,6 +219,29 @@
     border:3px solid var(--or);
     box-shadow:0 6px 16px rgba(192,57,43,.45);
     transition:transform .15s ease;
+    overflow:hidden;
+  }
+  .bouton-pere-noel::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.4), rgba(255,255,255,.06) 55%, rgba(255,255,255,.18));
+    pointer-events:none;
+  }
+  .bouton-pere-noel .pn{
+    filter:blur(3.5px) saturate(.8);
+    opacity:.65;
+    transition:filter .35s ease, opacity .35s ease;
+  }
+  .bouton-pere-noel:hover .pn,
+  .bouton-pere-noel:focus-visible .pn{
+    filter:blur(1.2px) saturate(.9);
+    opacity:.85;
+  }
+  .bouton-pere-noel.en-lecture .pn{
+    filter:blur(2px) saturate(.85);
+    opacity:.8;
   }
   .bouton-pere-noel:hover{transform:scale(1.08)}
   .bouton-pere-noel:active{transform:scale(.95)}
@@ -306,8 +314,7 @@
 <body>
   <main class="carte">
     <div class="guirlande" id="guirlande" aria-hidden="true"></div>
-    <h1>🎄 Joyeux Noël !</h1>
-    <p class="sous-titre">Un mystérieux message a été déposé pour la cousinade...</p>
+    <h1>Un mystérieux message a été déposé pour la cousinade...</h1>
 
     <button class="kdo" id="kdo" aria-label="Ouvrir le cadeau pour écouter le message vocal">
       <span class="kdo-nischta" aria-hidden="true"></span>
@@ -319,7 +326,7 @@
     <section class="lecteur" id="lecteur">
       <p class="etiquette visible" id="etiquette">( 🔊 à écouter sur enceinte )</p>
       <div class="message-vocal" id="messageVocal">
-        <button class="bouton-pere-noel" id="boutonPlay" aria-label="Lire le message vocal">🎅</button>
+        <button class="bouton-pere-noel" id="boutonPlay" aria-label="Lire le message vocal"><span class="pn" aria-hidden="true">🎅</span></button>
         <div class="piste">
           <span class="traineau" id="traineau" aria-hidden="true">🛷</span>
           <div class="ondes" id="ondes" title="Cliquer pour aller à ce moment"></div>
