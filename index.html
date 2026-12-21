@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b141a" />
+<title>Message vocal · À écouter sur enceinte</title>
+<style>
+  :root{
+    --fond:#0b141a;
+    --bulle:#202c33;
+    --bulle-2:#2a3942;
+    --accent:#00a884;
+    --accent-2:#06cf9c;
+    --texte:#e9edef;
+    --texte-doux:#8696a0;
+    --barre:#5b6b76;
+    --barre-lu:#06cf9c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--texte);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(0,168,132,.14), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, rgba(0,168,132,.10), transparent 55%),
+      var(--fond);
+    -webkit-font-smoothing:antialiased;
+  }
+  .carte{
+    width:100%;
+    max-width:420px;
+    background:linear-gradient(160deg,var(--bulle-2),var(--bulle));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:24px;
+    padding:28px 24px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .etiquette{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:.8rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--accent-2);
+    background:rgba(0,168,132,.12);
+    border:1px solid rgba(6,207,156,.25);
+    border-radius:999px;
+    padding:6px 12px;
+    margin:0 0 20px;
+  }
+  .message-vocal{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:rgba(0,0,0,.22);
+    border-radius:18px;
+    padding:14px 16px;
+  }
+  .bouton-play{
+    flex:0 0 auto;
+    width:54px;
+    height:54px;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#06231c;
+    background:linear-gradient(145deg,var(--accent-2),var(--accent));
+    box-shadow:0 6px 16px rgba(0,168,132,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .bouton-play:hover{transform:scale(1.06);box-shadow:0 8px 20px rgba(0,168,132,.45)}
+  .bouton-play:active{transform:scale(.97)}
+  .bouton-play svg{width:24px;height:24px;fill:currentColor}
+  .bouton-play .icone-pause{display:none}
+  .bouton-play.en-lecture .icone-play{display:none}
+  .bouton-play.en-lecture .icone-pause{display:block}
+  .piste{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .ondes{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    height:44px;
+    cursor:pointer;
+  }
+  .ondes .barre{
+    flex:1 1 auto;
+    min-width:2px;
+    max-width:4px;
+    border-radius:2px;
+    background:var(--barre);
+    transition:background .1s linear;
+  }
+  .message-vocal.en-lecture .ondes .barre.animee{
+    animation:pulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes pulse{
+    from{transform:scaleY(.6)}
+    to{transform:scaleY(1)}
+  }
+  .infos{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:8px;
+    font-size:.8rem;
+    color:var(--texte-doux);
+    font-variant-numeric:tabular-nums;
+  }
+  .titre{
+    margin:18px 0 0;
+    font-size:1.05rem;
+    font-weight:600;
+  }
+  .sous-titre{
+    margin:4px 0 0;
+    font-size:.9rem;
+    color:var(--texte-doux);
+  }
+  .pied{
+    margin:18px 0 0;
+    font-size:.75rem;
+    color:var(--texte-doux);
+    text-align:center;
+  }
+  .erreur{
+    display:none;
+    margin:14px 0 0;
+    font-size:.85rem;
+    color:#ffb4b4;
+  }
+</style>
+</head>
+<body>
+  <main class="carte">
+    <p class="etiquette">🔊 À écouter sur enceinte</p>
+
+    <div class="message-vocal" id="messageVocal">
+      <button class="bouton-play" id="boutonPlay" aria-label="Lire le message vocal">
+        <svg class="icone-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="icone-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <div class="piste">
+        <div class="ondes" id="ondes" title="Cliquer pour aller à ce moment"></div>
+        <div class="infos">
+          <span id="tempsEcoule">0:00</span>
+          <span id="tempsTotal">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="titre">Message vocal</p>
+    <p class="sous-titre">Appuie sur lecture, puis monte le son.</p>
+    <p class="erreur" id="erreur">Le fichier <code>message.mp3</code> est introuvable à la racine du site.</p>
+    <p class="pied">Cousinade · message.mp3</p>
+
+    <audio id="audio" src="message.mp3" preload="metadata"></audio>
+  </main>
+
+<script>
+(function(){
+  var audio = document.getElementById('audio');
+  var bouton = document.getElementById('boutonPlay');
+  var ondes = document.getElementById('ondes');
+  var conteneur = document.getElementById('messageVocal');
+  var tempsEcoule = document.getElementById('tempsEcoule');
+  var tempsTotal = document.getElementById('tempsTotal');
+  var erreur = document.getElementById('erreur');
+
+  var NB_BARRES = 42;
+  var hauteurs = [];
+  var barres = [];
+
+  for (var i = 0; i < NB_BARRES; i++){
+    var h = 18 + Math.round(Math.abs(Math.sin(i * 1.7) * 60 + Math.sin(i * 0.6) * 30));
+    hauteurs.push(Math.min(h, 100));
+  }
+
+  for (var j = 0; j < NB_BARRES; j++){
+    var b = document.createElement('div');
+    b.className = 'barre';
+    b.style.height = hauteurs[j] + '%';
+    b.style.animationDelay = (j * 0.06) + 's';
+    ondes.appendChild(b);
+    barres.push(b);
+  }
+
+  function formate(s){
+    if (!isFinite(s)) return '0:00';
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function metAJour(){
+    var duree = audio.duration;
+    var courant = audio.currentTime;
+    tempsEcoule.textContent = formate(courant);
+    tempsTotal.textContent = formate(duree);
+    if (isFinite(duree) && duree > 0){
+      var proportion = courant / duree;
+      var lus = Math.floor(proportion * NB_BARRES);
+      for (var k = 0; k < NB_BARRES; k++){
+        barres[k].style.background = k < lus ? 'var(--barre-lu)' : '';
+      }
+    }
+  }
+
+  bouton.addEventListener('click', function(){
+    if (audio.paused){
+      audio.play();
+    } else {
+      audio.pause();
+    }
+  });
+
+  audio.addEventListener('play', function(){
+    bouton.classList.add('en-lecture');
+    conteneur.classList.add('en-lecture');
+    bouton.setAttribute('aria-label', 'Mettre en pause');
+  });
+  audio.addEventListener('pause', function(){
+    bouton.classList.remove('en-lecture');
+    conteneur.classList.remove('en-lecture');
+    bouton.setAttribute('aria-label', 'Lire le message vocal');
+  });
+  audio.addEventListener('ended', function(){
+    audio.currentTime = 0;
+    metAJour();
+  });
+  audio.addEventListener('timeupdate', metAJour);
+  audio.addEventListener('loadedmetadata', metAJour);
+  audio.addEventListener('error', function(){
+    erreur.style.display = 'block';
+  });
+
+  ondes.addEventListener('click', function(e){
+    if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    var rect = ondes.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = ratio * audio.duration;
+    metAJour();
+  });
+
+  metAJour();
+})();
+</script>
+</body>
+</html>
