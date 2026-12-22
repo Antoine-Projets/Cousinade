@@ -419,7 +419,7 @@
   .porte{
     position:absolute;top:0;bottom:0;width:51%;
     background:linear-gradient(90deg,#2a2f38,#454c58 45%,#2a2f38);
-    transition:transform 1.4s cubic-bezier(.7,0,.3,1);
+    transition:transform 3.6s cubic-bezier(.7,0,.25,1);
   }
   .porte::after{
     content:"";position:absolute;top:50%;margin-top:-30px;
@@ -434,7 +434,7 @@
   .lumiere{
     position:absolute;inset:0;
     background:radial-gradient(circle at 50% 50%, rgba(255,240,200,.95), rgba(245,197,66,.35) 40%, transparent 70%);
-    opacity:0;transition:opacity 1s ease .5s;
+    opacity:0;transition:opacity 1.6s ease 1.4s;
   }
   .voile-bunker.ouvert .lumiere{opacity:1}
 
@@ -443,8 +443,10 @@
   .page-victoire.visible{display:block}
   .bouton-victoire{
     flex:0 0 auto;width:58px;height:58px;
+    display:flex;align-items:center;justify-content:center;
+    padding-left:6px;
     border:none;border-radius:50%;cursor:pointer;
-    font-size:22px;color:#3a2c00;
+    font-size:22px;line-height:1;color:#3a2c00;
     background:radial-gradient(circle at 35% 30%, #ffe08a, var(--or));
     border:3px solid #7ab8f5;
     box-shadow:0 6px 16px rgba(245,197,66,.4);
@@ -457,9 +459,27 @@
   .barre-progression > div{height:100%;width:0;background:var(--or)}
 
   /* ---- Explosion bulle et écran noir final ---- */
-  .message-vocal.gonfle{animation:gonfle .55s ease forwards}
-  @keyframes gonfle{to{transform:scale(1.8);opacity:.85}}
-  .message-vocal.explose{animation:boom .6s ease}
+  main.carte.gonfle-page{animation:gonflePage 3s ease-in forwards}
+  @keyframes gonflePage{from{transform:scale(1)}to{transform:scale(2.4)}}
+  main.carte.burst{animation:boom .5s ease}
+
+  /* ---- Fond page victoire ---- */
+  body.victoire{
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(245,197,66,.16), transparent 60%),
+      radial-gradient(800px 500px at 50% 115%, rgba(192,57,43,.28), transparent 55%),
+      #160b12;
+  }
+  body.victoire .flocon{display:none}
+  .ember{
+    position:fixed;bottom:-24px;z-index:0;
+    color:var(--or);opacity:.7;pointer-events:none;
+    animation-name:monte,balancement;
+    animation-timing-function:linear,ease-in-out;
+    animation-iteration-count:infinite,infinite;
+    animation-direction:normal,alternate;
+  }
+  @keyframes monte{to{transform:translateY(-112vh)}}
   .ecran-noir{
     position:fixed;inset:0;z-index:40;
     display:none;
@@ -746,33 +766,34 @@
     var flash = document.getElementById('flashRouge');
     flash.classList.add('actif');
     document.body.classList.add('alarme');
-    var bulle = document.getElementById('messageVocal');
-    bulle.classList.add('gonfle');
+    var carte = document.querySelector('main.carte');
+    carte.classList.add('gonfle-page');
     setTimeout(function(){
-      bulle.classList.remove('gonfle');
-      bulle.classList.add('explose');
-      var rect = bulle.getBoundingClientRect();
+      carte.classList.remove('gonfle-page');
+      carte.classList.add('burst');
+      var rect = carte.getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
       var cy = rect.top + rect.height / 2;
-      var emojis = ['💥','🔥','💢','⭐'];
-      for (var p = 0; p < 16; p++){
+      var emojis = ['💥','🎅','🛷','🎁','🔊','❄','💢','⭐','🔥'];
+      for (var p = 0; p < 26; p++){
         var part = document.createElement('span');
         part.className = 'particule';
         part.textContent = emojis[p % emojis.length];
-        var angle = (p / 16) * Math.PI * 2;
-        var dist = 90 + Math.random() * 110;
+        part.style.fontSize = (14 + Math.random() * 16) + 'px';
+        var angle = (p / 26) * Math.PI * 2 + Math.random() * 0.5;
+        var dist = 200 + Math.random() * 320;
         part.style.left = cx + 'px';
         part.style.top = cy + 'px';
         part.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
         part.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
         document.body.appendChild(part);
-        (function(el){ setTimeout(function(){ el.remove(); }, 1100); })(part);
+        (function(el){ setTimeout(function(){ el.remove(); }, 1600); })(part);
       }
-    }, 600);
+    }, 3000);
     setTimeout(function(){
       flash.classList.remove('actif');
       document.body.classList.remove('alarme');
-      bulle.classList.remove('explose');
+      carte.classList.remove('burst');
       var ecran = document.getElementById('ecranNoir');
       ecran.classList.add('visible');
       var points = ecran.querySelectorAll('.point');
@@ -781,7 +802,21 @@
           setTimeout(function(){ el.classList.add('montre'); }, delai);
         })(points[d], 1000 + d * 1500);
       }
-    }, 1500);
+    }, 4300);
+  }
+
+  function lanceEmbers(){
+    var emojis = ['✨','⭐','🎄'];
+    for (var e = 0; e < 26; e++){
+      var em = document.createElement('span');
+      em.className = 'ember';
+      em.textContent = emojis[e % emojis.length];
+      em.style.left = (Math.random() * 100) + 'vw';
+      em.style.fontSize = (10 + Math.random() * 14) + 'px';
+      em.style.animationDuration = (7 + Math.random() * 8) + 's, ' + (2 + Math.random() * 3) + 's';
+      em.style.animationDelay = (-Math.random() * 10) + 's, ' + (-Math.random() * 3) + 's';
+      document.body.appendChild(em);
+    }
   }
 
   function ouvreBunker(){
@@ -790,9 +825,11 @@
     setTimeout(function(){ bunker.classList.add('ouvert'); }, 60);
     setTimeout(function(){
       bunker.classList.remove('visible','ouvert');
+      document.body.classList.add('victoire');
+      lanceEmbers();
       document.querySelector('main.carte').style.display = 'none';
       document.getElementById('pageVictoire').classList.add('visible');
-    }, 1700);
+    }, 4600);
   }
 
   document.getElementById('boutonNom').addEventListener('click', ouvreNom);
