@@ -791,15 +791,15 @@
     var g = c.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(650, t0);
-    for (var i = 0; i < 3; i++){
+    for (var i = 0; i < 5; i++){
       osc.frequency.linearRampToValueAtTime(950, t0 + (i * 2 + 1) * 0.3);
       osc.frequency.linearRampToValueAtTime(650, t0 + (i * 2 + 2) * 0.3);
     }
     g.gain.setValueAtTime(0.045, t0);
-    g.gain.setValueAtTime(0.045, t0 + 1.7);
-    g.gain.linearRampToValueAtTime(0, t0 + 1.8);
+    g.gain.setValueAtTime(0.045, t0 + 2.9);
+    g.gain.linearRampToValueAtTime(0, t0 + 3);
     osc.connect(g); g.connect(c.destination);
-    osc.start(t0); osc.stop(t0 + 1.8);
+    osc.start(t0); osc.stop(t0 + 3);
   }
 
   function joueBoum(){
