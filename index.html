@@ -470,27 +470,16 @@
     border:1px solid rgba(245,197,66,.55);
     margin-top:40px;
   }
-  .page-victoire .message-vocal{position:relative}
-  .page-victoire .message-vocal::after{
-    content:"";
-    position:absolute;left:-8px;right:-8px;top:50%;
-    height:18px;transform:translateY(-50%);
-    background:rgba(245,197,66,.5);
-    pointer-events:none;
-  }
-  .page-victoire .carte::before{
-    content:"";
-    position:absolute;top:0;bottom:0;left:50%;
-    width:18px;transform:translateX(-50%);
-    background:var(--or);opacity:.5;
-    pointer-events:none;
-  }
   .page-victoire .carte::after{
     content:"";
     position:absolute;top:-16px;left:-10px;right:-10px;height:44px;
-    background:linear-gradient(180deg,#e05545,#b93327);
+    background:
+      radial-gradient(circle 4px at 14px 22px, rgba(245,197,66,.45) 98%, transparent),
+      linear-gradient(180deg,#e05545,#b93327);
+    background-size:30px 44px, auto;
     border:2px solid rgba(245,197,66,.55);
     border-radius:12px;
+    box-shadow:inset 0 -5px 0 rgba(245,197,66,.6);
   }
   .bow{
     position:absolute;top:-32px;left:50%;
@@ -942,6 +931,8 @@
       carte.classList.remove('gonfle-page');
       carte.classList.add('burst');
       carte.style.visibility = 'hidden';
+      flash.classList.remove('actif');
+      document.body.classList.remove('alarme');
       joueBoum();
       var emojis = ['💥','🎅','🛷','🎁','🔊','❄','💢','⭐','🔥'];
       for (var p = 0; p < 60; p++){
@@ -960,8 +951,6 @@
       }
     }, 3000);
     setTimeout(function(){
-      flash.classList.remove('actif');
-      document.body.classList.remove('alarme');
       carte.classList.remove('burst');
       var flocons = document.querySelectorAll('.flocon');
       for (var fl = 25; fl < flocons.length; fl++){
