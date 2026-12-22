@@ -466,7 +466,9 @@
   /* ---- Carte cadeau (page victoire) ---- */
   .page-victoire .carte{
     position:relative;
-    background:linear-gradient(165deg,#d24a3a,#a32c22);
+    background:
+      linear-gradient(180deg, transparent calc(50% - 9px), rgba(245,197,66,.5) calc(50% - 9px), rgba(245,197,66,.5) calc(50% + 9px), transparent calc(50% + 9px)),
+      linear-gradient(165deg,#d24a3a,#a32c22);
     border:1px solid rgba(245,197,66,.55);
     margin-top:40px;
   }
@@ -787,12 +789,14 @@
     var t0 = c.currentTime;
     var osc = c.createOscillator();
     var g = c.createGain();
-    osc.type = 'square';
-    for (var i = 0; i < 10; i++){
-      osc.frequency.setValueAtTime(i % 2 ? 920 : 640, t0 + i * 0.18);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(650, t0);
+    for (var i = 0; i < 3; i++){
+      osc.frequency.linearRampToValueAtTime(950, t0 + (i * 2 + 1) * 0.3);
+      osc.frequency.linearRampToValueAtTime(650, t0 + (i * 2 + 2) * 0.3);
     }
-    g.gain.setValueAtTime(0.1, t0);
-    g.gain.setValueAtTime(0.1, t0 + 1.7);
+    g.gain.setValueAtTime(0.045, t0);
+    g.gain.setValueAtTime(0.045, t0 + 1.7);
     g.gain.linearRampToValueAtTime(0, t0 + 1.8);
     osc.connect(g); g.connect(c.destination);
     osc.start(t0); osc.stop(t0 + 1.8);
@@ -832,20 +836,19 @@
     var c = audioCtx(); if (!c) return;
     var t0 = c.currentTime;
     for (var i = 0; i < 3; i++){
-      var t = t0 + i * 1.5;
-      var buffer = c.createBuffer(1, Math.floor(c.sampleRate * 0.18), c.sampleRate);
+      var t = t0 + 1 + i * 1.5;
+      var buffer = c.createBuffer(1, Math.floor(c.sampleRate * 0.3), c.sampleRate);
       var data = buffer.getChannelData(0);
       for (var j = 0; j < data.length; j++){
-        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / data.length, 1.5);
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / data.length, 2.2);
       }
       var src = c.createBufferSource(); src.buffer = buffer;
       var filtre = c.createBiquadFilter();
-      filtre.type = 'bandpass';
-      filtre.frequency.value = 700 + Math.random() * 500;
-      filtre.Q.value = 1.2;
+      filtre.type = 'lowpass';
+      filtre.frequency.value = 380 + Math.random() * 120;
       var g = c.createGain();
-      g.gain.setValueAtTime(0.35, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
       src.connect(filtre); filtre.connect(g); g.connect(c.destination);
       src.start(t);
     }
