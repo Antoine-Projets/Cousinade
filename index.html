@@ -329,19 +329,23 @@
 
   /* ---- Bouton devinette ---- */
   .bouton-nom{
-    display:block;
+    display:none;
     width:100%;
     margin-top:18px;
     padding:12px 16px;
-    border:1px solid rgba(169,184,207,.3);
+    border:1px solid rgba(95,113,137,.35);
     border-radius:14px;
-    background:#101b2e;
-    color:var(--texte-doux);
+    background:#0c1524;
+    color:#5f7189;
     font-size:.95rem;
+    font-style:italic;
+    letter-spacing:.04em;
+    text-shadow:0 0 10px rgba(122,184,245,.35);
     cursor:pointer;
-    transition:background .2s ease,color .2s ease;
+    transition:background .2s ease,color .2s ease,text-shadow .2s ease;
   }
-  .bouton-nom:hover{background:#16233a;color:var(--texte)}
+  .bouton-nom.visible{display:block}
+  .bouton-nom:hover{background:#101b2e;color:#8fa3bd;text-shadow:0 0 14px rgba(122,184,245,.6)}
 
   /* ---- Voile devinette ---- */
   .voile{
@@ -451,6 +455,22 @@
     overflow:hidden;margin-top:16px;
   }
   .barre-progression > div{height:100%;width:0;background:var(--or)}
+
+  /* ---- Explosion bulle et écran noir final ---- */
+  .message-vocal.gonfle{animation:gonfle .55s ease forwards}
+  @keyframes gonfle{to{transform:scale(1.8);opacity:.85}}
+  .message-vocal.explose{animation:boom .6s ease}
+  .ecran-noir{
+    position:fixed;inset:0;z-index:40;
+    display:none;
+    align-items:center;justify-content:center;
+    background:#000;
+  }
+  .ecran-noir.visible{display:flex}
+  .points{font-size:3.2rem;letter-spacing:.35em;color:#fff;font-weight:700}
+  .points .point{opacity:0}
+  .points .point.montre{animation:pointApparait .3s ease forwards}
+  @keyframes pointApparait{to{opacity:1}}
 </style>
 </head>
 <body>
@@ -491,6 +511,10 @@
   </main>
 
   <div class="flash-rouge" id="flashRouge"></div>
+
+  <div class="ecran-noir" id="ecranNoir">
+    <div class="points"><span class="point">.</span><span class="point">.</span><span class="point">.</span></div>
+  </div>
 
   <div class="voile" id="voileNom" role="dialog" aria-label="Deviner le nom">
     <div class="fenetre-nom">
@@ -581,6 +605,7 @@
     setTimeout(function(){
       kdo.style.display = 'none';
       lecteur.classList.add('visible');
+      document.getElementById('boutonNom').classList.add('visible');
     }, 900);
   });
 
@@ -685,10 +710,9 @@
   }
 
   function ouvreNom(){
-    essaisRestants = 3;
     champNom.value = '';
     erreurNom.textContent = '';
-    essaisNom.textContent = '3 essais restants';
+    essaisNom.textContent = essaisRestants + (essaisRestants > 1 ? ' essais restants' : ' essai restant');
     dessineSaisie('');
     voileNom.classList.add('visible');
     setTimeout(function(){ champNom.focus(); }, 50);
@@ -722,31 +746,42 @@
     var flash = document.getElementById('flashRouge');
     flash.classList.add('actif');
     document.body.classList.add('alarme');
-    var carte = document.querySelector('main.carte');
-    carte.classList.add('explosion');
-    var rect = carte.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-    var emojis = ['💥','🔥','💢','⭐'];
-    for (var p = 0; p < 16; p++){
-      var part = document.createElement('span');
-      part.className = 'particule';
-      part.textContent = emojis[p % emojis.length];
-      var angle = (p / 16) * Math.PI * 2;
-      var dist = 90 + Math.random() * 110;
-      part.style.left = cx + 'px';
-      part.style.top = cy + 'px';
-      part.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-      part.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-      document.body.appendChild(part);
-      (function(el){ setTimeout(function(){ el.remove(); }, 1100); })(part);
-    }
+    var bulle = document.getElementById('messageVocal');
+    bulle.classList.add('gonfle');
+    setTimeout(function(){
+      bulle.classList.remove('gonfle');
+      bulle.classList.add('explose');
+      var rect = bulle.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var emojis = ['💥','🔥','💢','⭐'];
+      for (var p = 0; p < 16; p++){
+        var part = document.createElement('span');
+        part.className = 'particule';
+        part.textContent = emojis[p % emojis.length];
+        var angle = (p / 16) * Math.PI * 2;
+        var dist = 90 + Math.random() * 110;
+        part.style.left = cx + 'px';
+        part.style.top = cy + 'px';
+        part.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        part.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(part);
+        (function(el){ setTimeout(function(){ el.remove(); }, 1100); })(part);
+      }
+    }, 600);
     setTimeout(function(){
       flash.classList.remove('actif');
       document.body.classList.remove('alarme');
-      carte.classList.remove('explosion');
-      essaisRestants = 3;
-    }, 1600);
+      bulle.classList.remove('explose');
+      var ecran = document.getElementById('ecranNoir');
+      ecran.classList.add('visible');
+      var points = ecran.querySelectorAll('.point');
+      for (var d = 0; d < points.length; d++){
+        (function(el, delai){
+          setTimeout(function(){ el.classList.add('montre'); }, delai);
+        })(points[d], 1000 + d * 1500);
+      }
+    }, 1500);
   }
 
   function ouvreBunker(){
@@ -765,6 +800,9 @@
   champNom.addEventListener('input', function(){
     champNom.value = champNom.value.toUpperCase().slice(0, MOT_SECRET.length);
     dessineSaisie(champNom.value);
+    if (champNom.value.length === MOT_SECRET.length){
+      verifieNom();
+    }
   });
   champNom.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); verifieNom(); }
