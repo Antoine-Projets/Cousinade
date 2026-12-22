@@ -326,6 +326,131 @@
     font-size:.85rem;
     color:#ffb4b4;
   }
+
+  /* ---- Bouton devinette ---- */
+  .bouton-nom{
+    display:block;
+    width:100%;
+    margin-top:18px;
+    padding:12px 16px;
+    border:1px solid rgba(169,184,207,.3);
+    border-radius:14px;
+    background:#101b2e;
+    color:var(--texte-doux);
+    font-size:.95rem;
+    cursor:pointer;
+    transition:background .2s ease,color .2s ease;
+  }
+  .bouton-nom:hover{background:#16233a;color:var(--texte)}
+
+  /* ---- Voile devinette ---- */
+  .voile{
+    position:fixed;inset:0;z-index:10;
+    display:none;
+    align-items:center;justify-content:center;
+    background:rgba(4,10,20,.72);
+    padding:20px;
+  }
+  .voile.visible{display:flex}
+  .fenetre-nom{
+    width:100%;max-width:380px;
+    background:linear-gradient(165deg,var(--carte-2),var(--carte));
+    border:1px solid rgba(245,197,66,.3);
+    border-radius:20px;
+    padding:24px;
+    text-align:center;
+  }
+  .titre-nom{margin:0 0 6px;font-size:1.15rem;font-weight:700}
+  .consigne-nom{margin:0 0 18px;font-size:.85rem;color:var(--texte-doux)}
+  .saisie{display:flex;justify-content:center;gap:8px;margin-bottom:14px;min-height:38px;flex-wrap:wrap}
+  .saisie .tiret{
+    width:26px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+    border-bottom:2px solid var(--or);
+    font-size:1.3rem;font-weight:700;color:var(--texte);
+    text-transform:uppercase;
+  }
+  .champ-cache{position:absolute;opacity:0;height:0;width:0;border:none;pointer-events:none}
+  .essais{margin:0 0 6px;font-size:.8rem;color:var(--texte-doux)}
+  .erreur-nom{min-height:1.2em;margin:0 0 12px;font-size:.85rem;color:#ffb4b4}
+  .bouton-fermer{
+    border:none;border-radius:10px;padding:8px 18px;cursor:pointer;
+    background:rgba(255,255,255,.08);color:var(--texte-doux);font-size:.85rem;
+  }
+
+  /* ---- Alarme et explosion ---- */
+  .flash-rouge{
+    position:fixed;inset:0;z-index:20;pointer-events:none;
+    background:rgba(255,0,0,.28);
+    opacity:0;display:none;
+  }
+  .flash-rouge.actif{display:block;animation:flash .35s linear infinite}
+  @keyframes flash{50%{opacity:.9}}
+  body.alarme{animation:fondRouge .5s linear infinite}
+  @keyframes fondRouge{50%{background-color:#3d0606}}
+  .explosion{animation:boom .7s ease}
+  @keyframes boom{
+    0%{transform:scale(1)}
+    30%{transform:scale(1.12) rotate(-2deg)}
+    60%{transform:scale(.94) rotate(2deg)}
+    100%{transform:scale(1)}
+  }
+  .particule{
+    position:fixed;z-index:30;pointer-events:none;font-size:22px;
+    animation:jet2 1s ease-out forwards;
+  }
+  @keyframes jet2{
+    from{transform:translate(0,0) scale(.6);opacity:1}
+    to{transform:translate(var(--tx),var(--ty)) scale(1.4);opacity:0}
+  }
+
+  /* ---- Bunker ---- */
+  .voile-bunker{
+    position:fixed;inset:0;z-index:25;
+    display:none;
+    background:#05080f;
+    overflow:hidden;
+  }
+  .voile-bunker.visible{display:block}
+  .porte{
+    position:absolute;top:0;bottom:0;width:51%;
+    background:linear-gradient(90deg,#2a2f38,#454c58 45%,#2a2f38);
+    transition:transform 1.4s cubic-bezier(.7,0,.3,1);
+  }
+  .porte::after{
+    content:"";position:absolute;top:50%;margin-top:-30px;
+    width:8px;height:60px;background:#14181f;border-radius:4px;
+  }
+  .porte-gauche{left:0;box-shadow:inset -12px 0 24px rgba(0,0,0,.6)}
+  .porte-gauche::after{right:14px}
+  .porte-droite{right:0;box-shadow:inset 12px 0 24px rgba(0,0,0,.6)}
+  .porte-droite::after{left:14px}
+  .voile-bunker.ouvert .porte-gauche{transform:translateX(-102%)}
+  .voile-bunker.ouvert .porte-droite{transform:translateX(102%)}
+  .lumiere{
+    position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 50%, rgba(255,240,200,.95), rgba(245,197,66,.35) 40%, transparent 70%);
+    opacity:0;transition:opacity 1s ease .5s;
+  }
+  .voile-bunker.ouvert .lumiere{opacity:1}
+
+  /* ---- Page victoire ---- */
+  .page-victoire{display:none;position:relative;z-index:1;width:100%;max-width:440px}
+  .page-victoire.visible{display:block}
+  .bouton-victoire{
+    flex:0 0 auto;width:58px;height:58px;
+    border:none;border-radius:50%;cursor:pointer;
+    font-size:22px;color:#3a2c00;
+    background:radial-gradient(circle at 35% 30%, #ffe08a, var(--or));
+    border:3px solid #7ab8f5;
+    box-shadow:0 6px 16px rgba(245,197,66,.4);
+  }
+  .barre-progression{
+    height:10px;border-radius:5px;
+    background:rgba(255,255,255,.1);
+    overflow:hidden;margin-top:16px;
+  }
+  .barre-progression > div{height:100%;width:0;background:var(--or)}
 </style>
 </head>
 <body>
@@ -360,8 +485,54 @@
       <p class="pied">cousinade.mp3</p>
     </section>
 
+    <button class="bouton-nom" id="boutonNom">As-tu trouvé mon nom ?</button>
+
     <audio id="audio" src="cousinade.mp3" preload="metadata"></audio>
   </main>
+
+  <div class="flash-rouge" id="flashRouge"></div>
+
+  <div class="voile" id="voileNom" role="dialog" aria-label="Deviner le nom">
+    <div class="fenetre-nom">
+      <p class="titre-nom">🔐 Devine mon nom</p>
+      <p class="consigne-nom">Tape le nom lettre par lettre, puis Entrée</p>
+      <div class="saisie" id="saisie"></div>
+      <input class="champ-cache" id="champNom" type="text" autocomplete="off" autocapitalize="characters" aria-label="Tape le nom" />
+      <p class="essais" id="essaisNom">3 essais restants</p>
+      <p class="erreur-nom" id="erreurNom"></p>
+      <button class="bouton-fermer" id="fermerNom">Annuler</button>
+    </div>
+  </div>
+
+  <div class="voile-bunker" id="voileBunker" aria-hidden="true">
+    <div class="lumiere"></div>
+    <div class="porte porte-gauche"></div>
+    <div class="porte porte-droite"></div>
+  </div>
+
+  <section class="page-victoire" id="pageVictoire">
+    <div class="carte">
+      <div class="guirlande" id="guirlande2" aria-hidden="true"></div>
+      <h1>🎉 Bravo, tu as trouvé !</h1>
+      <p class="etiquette visible">( 🔊 À écouter sur enceinte )</p>
+      <div class="message-vocal" id="messageVictoire">
+        <button class="bouton-victoire" id="boutonVictoire" aria-label="Lire le message de victoire">▶</button>
+        <div class="piste">
+          <div class="barre-progression"><div id="progressionVictoire"></div></div>
+          <div class="infos">
+            <span id="tempsVictoireEcoule">0:00</span>
+            <span id="tempsVictoireTotal">0:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="sous-cadre">
+        <p class="titre">Le dernier mot de X - 2026</p>
+      </div>
+      <p class="erreur" id="erreurVictoire">Le fichier <code>victoire.mp3</code> est introuvable à la racine du site.</p>
+      <p class="pied">victoire.mp3</p>
+    </div>
+    <audio id="audioVictoire" src="victoire.mp3" preload="metadata"></audio>
+  </section>
 
 <script>
 (function(){
@@ -487,6 +658,139 @@
   });
 
   metAJour();
+
+  /* ---- Guirlande page victoire ---- */
+  var guirlande2 = document.getElementById('guirlande2');
+  for (var g2 = 0; g2 < 18; g2++){
+    guirlande2.appendChild(document.createElement('i'));
+  }
+
+  /* ---- Devine mon nom ---- */
+  var MOT_SECRET = "NOEL";
+  var essaisRestants = 3;
+  var voileNom = document.getElementById('voileNom');
+  var champNom = document.getElementById('champNom');
+  var saisie = document.getElementById('saisie');
+  var essaisNom = document.getElementById('essaisNom');
+  var erreurNom = document.getElementById('erreurNom');
+
+  function dessineSaisie(valeur){
+    saisie.innerHTML = '';
+    for (var i = 0; i < MOT_SECRET.length; i++){
+      var t = document.createElement('span');
+      t.className = 'tiret';
+      t.textContent = valeur[i] || '';
+      saisie.appendChild(t);
+    }
+  }
+
+  function ouvreNom(){
+    essaisRestants = 3;
+    champNom.value = '';
+    erreurNom.textContent = '';
+    essaisNom.textContent = '3 essais restants';
+    dessineSaisie('');
+    voileNom.classList.add('visible');
+    setTimeout(function(){ champNom.focus(); }, 50);
+  }
+
+  function fermeNom(){
+    voileNom.classList.remove('visible');
+    champNom.blur();
+  }
+
+  function verifieNom(){
+    var valeur = champNom.value.trim().toUpperCase();
+    if (!valeur) return;
+    if (valeur === MOT_SECRET.toUpperCase()){
+      fermeNom();
+      ouvreBunker();
+    } else {
+      essaisRestants--;
+      if (essaisRestants <= 0){
+        declencheAlarme();
+      } else {
+        erreurNom.textContent = 'Mauvais nom… ' + essaisRestants + (essaisRestants > 1 ? ' essais restants.' : ' essai restant.');
+        champNom.value = '';
+        dessineSaisie('');
+      }
+    }
+  }
+
+  function declencheAlarme(){
+    fermeNom();
+    var flash = document.getElementById('flashRouge');
+    flash.classList.add('actif');
+    document.body.classList.add('alarme');
+    var carte = document.querySelector('main.carte');
+    carte.classList.add('explosion');
+    var rect = carte.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var emojis = ['💥','🔥','💢','⭐'];
+    for (var p = 0; p < 16; p++){
+      var part = document.createElement('span');
+      part.className = 'particule';
+      part.textContent = emojis[p % emojis.length];
+      var angle = (p / 16) * Math.PI * 2;
+      var dist = 90 + Math.random() * 110;
+      part.style.left = cx + 'px';
+      part.style.top = cy + 'px';
+      part.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      part.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(part);
+      (function(el){ setTimeout(function(){ el.remove(); }, 1100); })(part);
+    }
+    setTimeout(function(){
+      flash.classList.remove('actif');
+      document.body.classList.remove('alarme');
+      carte.classList.remove('explosion');
+      essaisRestants = 3;
+    }, 1600);
+  }
+
+  function ouvreBunker(){
+    var bunker = document.getElementById('voileBunker');
+    bunker.classList.add('visible');
+    setTimeout(function(){ bunker.classList.add('ouvert'); }, 60);
+    setTimeout(function(){
+      bunker.classList.remove('visible','ouvert');
+      document.querySelector('main.carte').style.display = 'none';
+      document.getElementById('pageVictoire').classList.add('visible');
+    }, 1700);
+  }
+
+  document.getElementById('boutonNom').addEventListener('click', ouvreNom);
+  document.getElementById('fermerNom').addEventListener('click', fermeNom);
+  champNom.addEventListener('input', function(){
+    champNom.value = champNom.value.toUpperCase().slice(0, MOT_SECRET.length);
+    dessineSaisie(champNom.value);
+  });
+  champNom.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); verifieNom(); }
+  });
+
+  /* ---- Lecteur victoire ---- */
+  var audioV = document.getElementById('audioVictoire');
+  var boutonV = document.getElementById('boutonVictoire');
+  var progV = document.getElementById('progressionVictoire');
+  var tVE = document.getElementById('tempsVictoireEcoule');
+  var tVT = document.getElementById('tempsVictoireTotal');
+  boutonV.addEventListener('click', function(){
+    if (audioV.paused){ audioV.play(); } else { audioV.pause(); }
+  });
+  audioV.addEventListener('play', function(){ boutonV.textContent = '⏸'; });
+  audioV.addEventListener('pause', function(){ boutonV.textContent = '▶'; });
+  audioV.addEventListener('timeupdate', function(){
+    tVE.textContent = formate(audioV.currentTime);
+    if (isFinite(audioV.duration) && audioV.duration > 0){
+      progV.style.width = (audioV.currentTime / audioV.duration * 100) + '%';
+    }
+  });
+  audioV.addEventListener('loadedmetadata', function(){ tVT.textContent = formate(audioV.duration); });
+  audioV.addEventListener('error', function(){
+    document.getElementById('erreurVictoire').style.display = 'block';
+  });
 })();
 </script>
 </body>
