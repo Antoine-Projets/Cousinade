@@ -434,9 +434,14 @@
   .lumiere{
     position:absolute;inset:0;
     background:radial-gradient(circle at 50% 50%, rgba(255,240,200,.95), rgba(245,197,66,.35) 40%, transparent 70%);
-    opacity:0;transition:opacity 1.6s ease 1.4s;
+    opacity:0;transform:scale(.3);
   }
-  .voile-bunker.ouvert .lumiere{opacity:1}
+  .voile-bunker.ouvert .lumiere{animation:zoomLumiere 1.1s ease 2.7s forwards}
+  @keyframes zoomLumiere{
+    from{opacity:0;transform:scale(.3)}
+    30%{opacity:1}
+    to{opacity:1;transform:scale(4)}
+  }
 
   /* ---- Page victoire ---- */
   .page-victoire{display:none;position:relative;z-index:1;width:100%;max-width:440px}
@@ -460,7 +465,7 @@
 
   /* ---- Explosion bulle et écran noir final ---- */
   main.carte.gonfle-page{animation:gonflePage 3s ease-in forwards}
-  @keyframes gonflePage{from{transform:scale(1)}to{transform:scale(2.4)}}
+  @keyframes gonflePage{from{transform:scale(1)}to{transform:scale(1.18)}}
   main.carte.burst{animation:boom .5s ease}
 
   /* ---- Fond page victoire ---- */
@@ -769,19 +774,20 @@
     var carte = document.querySelector('main.carte');
     carte.classList.add('gonfle-page');
     setTimeout(function(){
-      carte.classList.remove('gonfle-page');
-      carte.classList.add('burst');
       var rect = carte.getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
       var cy = rect.top + rect.height / 2;
+      carte.classList.remove('gonfle-page');
+      carte.classList.add('burst');
+      carte.style.visibility = 'hidden';
       var emojis = ['💥','🎅','🛷','🎁','🔊','❄','💢','⭐','🔥'];
-      for (var p = 0; p < 26; p++){
+      for (var p = 0; p < 60; p++){
         var part = document.createElement('span');
         part.className = 'particule';
         part.textContent = emojis[p % emojis.length];
-        part.style.fontSize = (14 + Math.random() * 16) + 'px';
-        var angle = (p / 26) * Math.PI * 2 + Math.random() * 0.5;
-        var dist = 200 + Math.random() * 320;
+        part.style.fontSize = (12 + Math.random() * 20) + 'px';
+        var angle = (p / 60) * Math.PI * 2 + Math.random() * 0.6;
+        var dist = 220 + Math.random() * 340;
         part.style.left = cx + 'px';
         part.style.top = cy + 'px';
         part.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
@@ -829,7 +835,7 @@
       lanceEmbers();
       document.querySelector('main.carte').style.display = 'none';
       document.getElementById('pageVictoire').classList.add('visible');
-    }, 4600);
+    }, 3900);
   }
 
   document.getElementById('boutonNom').addEventListener('click', ouvreNom);
