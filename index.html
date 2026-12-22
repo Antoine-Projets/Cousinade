@@ -463,6 +463,40 @@
   }
   .barre-progression > div{height:100%;width:0;background:var(--or)}
 
+  /* ---- Carte cadeau (page victoire) ---- */
+  .page-victoire .carte{
+    position:relative;
+    background:linear-gradient(165deg,#d24a3a,#a32c22);
+    border:1px solid rgba(245,197,66,.55);
+    margin-top:26px;
+  }
+  .page-victoire .carte::before{
+    content:"";
+    position:absolute;top:0;bottom:0;left:50%;
+    width:34px;transform:translateX(-50%);
+    background:var(--or);opacity:.92;
+    pointer-events:none;
+  }
+  .page-victoire .carte::after{
+    content:"";
+    position:absolute;top:-14px;left:-10px;right:-10px;height:30px;
+    background:linear-gradient(180deg,#e05545,#b93327);
+    border:1px solid rgba(245,197,66,.55);
+    border-radius:10px;
+  }
+  .bow{
+    position:absolute;top:-36px;left:50%;
+    transform:translateX(-50%);
+    width:34px;height:26px;z-index:2;
+  }
+  .bow::before,.bow::after{
+    content:"";position:absolute;top:2px;
+    width:24px;height:20px;
+    border:6px solid var(--or);border-radius:50%;
+  }
+  .bow::before{left:-14px;transform:rotate(-25deg)}
+  .bow::after{right:-14px;transform:rotate(25deg)}
+
   /* ---- Explosion bulle et écran noir final ---- */
   main.carte.gonfle-page{animation:gonflePage 3s ease-in forwards}
   @keyframes gonflePage{from{transform:scale(1)}to{transform:scale(1.18)}}
@@ -471,9 +505,9 @@
   /* ---- Fond page victoire ---- */
   body.victoire{
     background:
-      radial-gradient(900px 500px at 50% -10%, rgba(245,197,66,.16), transparent 60%),
-      radial-gradient(800px 500px at 50% 115%, rgba(192,57,43,.28), transparent 55%),
-      #160b12;
+      radial-gradient(900px 500px at 50% -10%, rgba(245,197,66,.24), transparent 60%),
+      radial-gradient(800px 500px at 50% 115%, rgba(245,197,66,.16), transparent 55%),
+      #171204;
   }
   body.victoire .flocon{display:none}
   .ember{
@@ -489,10 +523,9 @@
     position:fixed;inset:0;z-index:40;
     display:none;
     align-items:center;justify-content:center;
-    background:#000;
+    background:rgba(0,0,0,.82);
   }
-  .ecran-noir.visible{display:flex}
-  .points{font-size:3.2rem;letter-spacing:.35em;color:#fff;font-weight:700}
+  .ecran-noir.visible{display:flex}  .points{font-size:3.2rem;letter-spacing:.35em;color:#fff;font-weight:700}
   .points .point{opacity:0}
   .points .point.montre{animation:pointApparait .3s ease forwards}
   @keyframes pointApparait{to{opacity:1}}
@@ -561,13 +594,15 @@
 
   <section class="page-victoire" id="pageVictoire">
     <div class="carte">
+      <span class="bow" aria-hidden="true"></span>
       <div class="guirlande" id="guirlande2" aria-hidden="true"></div>
-      <h1>🎉 Bravo, tu as trouvé !</h1>
+      <h1>Félicitations chère cousinade !</h1>
       <p class="etiquette visible">( 🔊 À écouter sur enceinte )</p>
       <div class="message-vocal" id="messageVictoire">
         <button class="bouton-victoire" id="boutonVictoire" aria-label="Lire le message de victoire">▶</button>
         <div class="piste">
-          <div class="barre-progression"><div id="progressionVictoire"></div></div>
+          <span class="traineau" id="traineau2" aria-hidden="true">🛷</span>
+          <div class="ondes" id="ondes2" title="Cliquer pour aller à ce moment"></div>
           <div class="infos">
             <span id="tempsVictoireEcoule">0:00</span>
             <span id="tempsVictoireTotal">0:00</span>
@@ -800,6 +835,10 @@
       flash.classList.remove('actif');
       document.body.classList.remove('alarme');
       carte.classList.remove('burst');
+      var flocons = document.querySelectorAll('.flocon');
+      for (var fl = 25; fl < flocons.length; fl++){
+        flocons[fl].style.display = 'none';
+      }
       var ecran = document.getElementById('ecranNoir');
       ecran.classList.add('visible');
       var points = ecran.querySelectorAll('.point');
@@ -812,7 +851,7 @@
   }
 
   function lanceEmbers(){
-    var emojis = ['✨','⭐','🎄'];
+    var emojis = ['✨','⭐'];
     for (var e = 0; e < 26; e++){
       var em = document.createElement('span');
       em.className = 'ember';
@@ -854,24 +893,63 @@
   /* ---- Lecteur victoire ---- */
   var audioV = document.getElementById('audioVictoire');
   var boutonV = document.getElementById('boutonVictoire');
-  var progV = document.getElementById('progressionVictoire');
+  var ondes2 = document.getElementById('ondes2');
+  var traineau2 = document.getElementById('traineau2');
+  var conteneurV = document.getElementById('messageVictoire');
   var tVE = document.getElementById('tempsVictoireEcoule');
   var tVT = document.getElementById('tempsVictoireTotal');
+  var barresV = [];
+
+  for (var v = 0; v < NB_BARRES; v++){
+    var hv = 18 + Math.round(Math.abs(Math.sin(v * 1.7) * 60 + Math.sin(v * 0.6) * 30));
+    var bv = document.createElement('div');
+    bv.className = 'barre';
+    bv.style.height = Math.min(hv, 100) + '%';
+    bv.style.animationDelay = (v * 0.06) + 's';
+    ondes2.appendChild(bv);
+    barresV.push(bv);
+  }
+
+  function metAJourV(){
+    tVE.textContent = formate(audioV.currentTime);
+    tVT.textContent = formate(audioV.duration);
+    if (isFinite(audioV.duration) && audioV.duration > 0){
+      var prop = Math.min(audioV.currentTime / audioV.duration, 1);
+      var lus = Math.floor(prop * NB_BARRES);
+      for (var k = 0; k < NB_BARRES; k++){
+        barresV[k].style.background = k < lus ? 'var(--barre-lu)' : '';
+      }
+      traineau2.style.left = (prop * 100) + '%';
+    }
+  }
+
   boutonV.addEventListener('click', function(){
     if (audioV.paused){ audioV.play(); } else { audioV.pause(); }
   });
-  audioV.addEventListener('play', function(){ boutonV.textContent = '⏸'; });
-  audioV.addEventListener('pause', function(){ boutonV.textContent = '▶'; });
-  audioV.addEventListener('timeupdate', function(){
-    tVE.textContent = formate(audioV.currentTime);
-    if (isFinite(audioV.duration) && audioV.duration > 0){
-      progV.style.width = (audioV.currentTime / audioV.duration * 100) + '%';
-    }
+  audioV.addEventListener('play', function(){
+    boutonV.textContent = '⏸';
+    conteneurV.classList.add('en-lecture');
   });
-  audioV.addEventListener('loadedmetadata', function(){ tVT.textContent = formate(audioV.duration); });
+  audioV.addEventListener('pause', function(){
+    boutonV.textContent = '▶';
+    conteneurV.classList.remove('en-lecture');
+  });
+  audioV.addEventListener('ended', function(){
+    audioV.currentTime = 0;
+    metAJourV();
+  });
+  audioV.addEventListener('timeupdate', metAJourV);
+  audioV.addEventListener('loadedmetadata', metAJourV);
   audioV.addEventListener('error', function(){
     document.getElementById('erreurVictoire').style.display = 'block';
   });
+  ondes2.addEventListener('click', function(e){
+    if (!isFinite(audioV.duration) || audioV.duration <= 0) return;
+    var rect = ondes2.getBoundingClientRect();
+    audioV.currentTime = ((e.clientX - rect.left) / rect.width) * audioV.duration;
+    metAJourV();
+  });
+  metAJourV();
 })();
 </script>
 </body>
