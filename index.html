@@ -466,11 +466,17 @@
   /* ---- Carte cadeau (page victoire) ---- */
   .page-victoire .carte{
     position:relative;
-    background:
-      linear-gradient(180deg, transparent calc(50% - 9px), rgba(245,197,66,.5) calc(50% - 9px), rgba(245,197,66,.5) calc(50% + 9px), transparent calc(50% + 9px)),
-      linear-gradient(165deg,#d24a3a,#a32c22);
+    background:linear-gradient(165deg,#d24a3a,#a32c22);
     border:1px solid rgba(245,197,66,.55);
     margin-top:40px;
+  }
+  .page-victoire .message-vocal{position:relative}
+  .page-victoire .message-vocal::after{
+    content:"";
+    position:absolute;left:-8px;right:-8px;top:50%;
+    height:18px;transform:translateY(-50%);
+    background:rgba(245,197,66,.5);
+    pointer-events:none;
   }
   .page-victoire .carte::before{
     content:"";
