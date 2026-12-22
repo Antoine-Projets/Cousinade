@@ -584,7 +584,7 @@
       <p class="consigne-nom">Tape le nom lettre par lettre, puis Entrée</p>
       <div class="saisie" id="saisie"></div>
       <input class="champ-cache" id="champNom" type="text" autocomplete="off" autocapitalize="characters" aria-label="Tape le nom" />
-      <p class="essais" id="essaisNom">3 essais restants</p>
+      <p class="essais" id="essaisNom">1 essai restant</p>
       <p class="erreur-nom" id="erreurNom"></p>
       <button class="bouton-fermer" id="fermerNom">Annuler</button>
     </div>
@@ -756,7 +756,7 @@
 
   /* ---- Devine mon nom ---- */
   var MOT_SECRET = "NOEL";
-  var essaisRestants = 3;
+  var essaisRestants = 1;
   var voileNom = document.getElementById('voileNom');
   var champNom = document.getElementById('champNom');
   var saisie = document.getElementById('saisie');
@@ -1006,9 +1006,6 @@
   champNom.addEventListener('input', function(){
     champNom.value = champNom.value.toUpperCase().slice(0, MOT_SECRET.length);
     dessineSaisie(champNom.value);
-    if (champNom.value.length === MOT_SECRET.length){
-      verifieNom();
-    }
   });
   champNom.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){ e.preventDefault(); verifieNom(); }
